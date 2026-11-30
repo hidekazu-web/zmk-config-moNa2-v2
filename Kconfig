@@ -1,0 +1,3 @@
+config MONA2_DEBUG_LOG
+    bool "mona2: 原因調査用のログ (キー・レイヤー・ジェスチャー・ボールの集計) を出す"
+    default n
