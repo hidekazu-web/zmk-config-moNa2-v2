@@ -35,13 +35,14 @@ include:
     cmake-args: '-DEXTRA_CONF_FILE=../../config/paw3222.conf -DEXTRA_DTC_OVERLAY_FILE=../../config/paw3222.overlay'
     artifact-name: mona2_r-paw3222
   # 原因調査用 (2026-11-30): キーボードの中のログを USB のシリアルに出す右手用ファーム。
-  # キーの位置・コンボ・レイヤーの切り替え・マウスの値が文字で出る。
-  # snippet を 2 つ使うので、snippet キーではなく SNIPPET を直接渡す。
+  # ログは基板にもともとある USB シリアル (boards/common/usb/cdc_acm_serial.dtsi の
+  # zephyr,console) に出す。zmk-usb-logging の snippet は USB シリアルを 3 本に増やし、
+  # 起動して数分以内に USB が止まった (2026-11-30 22:54・23:37、12-01 00:09) ので使わない。
+  # ZMK 本体の DBG ログは量が多いので止め、src/mona2_debug_log.c の少ない行だけを出す。
   - board: xiao_ble/nrf52840/zmk
     shield: mona2_r rgbled_adapter
-    # ZMK 本体の DBG ログは量が多く USB が止まった (2026-11-30 22:54) ので止め、
-    # src/mona2_debug_log.c の少ない行だけを出す。
-    cmake-args: '-DSNIPPET="studio-rpc-usb-uart;zmk-usb-logging" -DCONFIG_ZMK_LOGGING_MINIMAL=y -DCONFIG_MONA2_DEBUG_LOG=y -DCONFIG_LOG_BUFFER_SIZE=16384'
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_USB_LOGGING=y -DCONFIG_ZMK_LOGGING_MINIMAL=y -DCONFIG_MONA2_DEBUG_LOG=y
     artifact-name: mona2_r-pmw3610-usblog
   - board: xiao_ble/nrf52840/zmk
     shield: mona2_l rgbled_adapter
