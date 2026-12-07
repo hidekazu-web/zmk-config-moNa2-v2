@@ -48,9 +48,15 @@ manifest:
     - name: zmk-module-settings-rpc
       remote: cormoran
       revision: 78f86df9e6c5edaf57bef3ccbd7f360cfdf49291  # main @ 2026-10-01 (shakupan e34be5e のビルド時点)
+    # hidekazu-web のフォーク (mona2/temp-layer-min-move)。cormoran の decf628
+    # (main @ 2026-10-01) に 1 コミット足したもの:
+    #   - ボールが決めた量だけ動くまで temp-layer (MOUSE) に入らない (カーソルは 1 目盛りから動く)
+    #   - キーを押した直後の守りを、コンボ待ちのキー (K・L・I・O) でも押した瞬間から効かせる
+    # 量は config/mona2_r.conf の CONFIG_ZMK_RUNTIME_INPUT_PROCESSOR_TEMP_LAYER_MIN_MOVE が既定で、
+    # 本体の設定 (cormoran_rip / temp_layer_min_move) で上書きできる (.local-tools/custom_setting.py)。
     - name: zmk-module-runtime-input-processor
-      remote: cormoran
-      revision: decf628d7ce5ed95b520c650824c28ea9de649c1  # main @ 2026-10-01 (shakupan e34be5e のビルド時点)
+      remote: hidekazu-web
+      revision: 074eaf9b8879a654ba21777b0c185054c19cc782
     - name: zmk-behavior-runtime-sensor-rotate
       remote: cormoran
       revision: 8b1125ed676c1f5e14145d217984f33d0ebdcef4  # main @ 2026-10-01 (shakupan e34be5e のビルド時点)

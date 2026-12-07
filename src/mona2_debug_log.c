@@ -6,12 +6,20 @@
  * - ボールの値がセンサーから出ているか
  * を USB のログに少ない行数で出す。ZMK 本体の DBG ログは量が多すぎて USB が止まったので
  * CONFIG_ZMK_LOGGING_MINIMAL=y と組み合わせて使う。
+ *
+ * 2026-12-07 追加: Bluetooth が切れて数秒止まる件 (12-06 22:03) のために
+ * - Bluetooth の接続・切断 (理由つき)・接続間隔の変更
+ * - 1 秒ごとの生存の印 (hb)。行が途切れれば本体が固まっていた、起動からの時間が
+ *   戻っていれば再起動した、と分かる
+ * も出す。
  */
 #include <stdlib.h>
 #include <zephyr/kernel.h>
 #include <zephyr/input/input.h>
 #include <zephyr/logging/log.h>
 #include <zephyr/sys/atomic.h>
+#include <zephyr/bluetooth/conn.h>
+#include <zephyr/bluetooth/hci.h>
 
 #include <zmk/event_manager.h>
 #include <zmk/events/position_state_changed.h>
@@ -61,8 +69,45 @@ static void m2dbg_tick(struct k_work *work) {
                 (int)atomic_get(&gesture_active));
     }
     was_moving = moving;
+    /* 4 回に 1 回 (1 秒ごと) 生存の印を出す */
+    static uint8_t hb_div;
+    static uint32_t hb_seq;
+    if (++hb_div >= 4) {
+        hb_div = 0;
+        LOG_INF("hb %u", hb_seq++);
+    }
     k_work_reschedule(&m2dbg_tick_work, K_MSEC(250));
 }
+
+/* Bluetooth の接続の出来事。role: 0=central (左手との接続) / 1=peripheral (Mac などとの接続) */
+static int m2dbg_conn_role(struct bt_conn *conn) {
+    struct bt_conn_info info;
+    if (bt_conn_get_info(conn, &info) != 0) {
+        return -1;
+    }
+    return info.role;
+}
+
+static void m2dbg_bt_connected(struct bt_conn *conn, uint8_t err) {
+    LOG_INF("bt connected role=%d err=0x%02x", m2dbg_conn_role(conn), err);
+}
+
+static void m2dbg_bt_disconnected(struct bt_conn *conn, uint8_t reason) {
+    LOG_INF("bt disconnected role=%d reason=0x%02x", m2dbg_conn_role(conn), reason);
+}
+
+static void m2dbg_bt_param_updated(struct bt_conn *conn, uint16_t interval, uint16_t latency,
+                                   uint16_t timeout) {
+    /* interval は 1.25ms 単位、timeout は 10ms 単位 */
+    LOG_INF("bt params role=%d interval=%u latency=%u timeout=%u", m2dbg_conn_role(conn),
+            interval, latency, timeout);
+}
+
+BT_CONN_CB_DEFINE(m2dbg_conn_cb) = {
+    .connected = m2dbg_bt_connected,
+    .disconnected = m2dbg_bt_disconnected,
+    .le_param_updated = m2dbg_bt_param_updated,
+};
 
 static int m2dbg_init(void) {
     k_work_reschedule(&m2dbg_tick_work, K_MSEC(1000));
