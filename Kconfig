@@ -4,3 +4,4 @@ config MONA2_DEBUG_LOG
     # 止まっている場所を関数名で出すための表と、スタックの範囲
     select SYMTAB
     select THREAD_STACK_INFO
+    select THREAD_NAME

@@ -198,6 +198,30 @@ static void m2_log_snap(const char *who, uint32_t ms, struct k_thread *th) {
             s.n > 1 ? m2_sym(s.ret[1]) : "-", s.n > 2 ? m2_sym(s.ret[2]) : "-",
             s.n > 3 ? m2_sym(s.ret[3]) : "-", s.n > 4 ? m2_sym(s.ret[4]) : "-",
             s.n > 5 ? m2_sym(s.ret[5]) : "-");
+
+    /* 調べたいスレッドが「動ける状態なのに動いていない」ときは、CPU を使っている側が原因。
+     * いま割り込まれたスレッド (名前・場所) と、処理中の割り込み (NVIC の active ビット) を出す。
+     * nested=1 は、このタイマー割り込みが別の割り込みの上に乗っている (= 割り込みが CPU を
+     * 使い続けている) ことを表す。nRF52840 の番号: 1=RADIO 11=RTC0 17=RTC1 24=SWI4 25=SWI5 */
+    struct k_thread *cur = _kernel.cpus[0].current;
+    if (cur != NULL && cur != th) {
+        struct m2_snap c;
+        const char *name = k_thread_name_get(cur);
+        int nested = (SCB->ICSR & SCB_ICSR_RETTOBASE_Msk) ? 0 : 1;
+        if (m2_snap_thread(cur, &c)) {
+            LOG_WRN("stuck %s cpu: thread=%s prio=%d nested=%d iabr=%08x %08x pc=%s lr=%s", who,
+                    name ? name : "?", cur->base.prio, nested, (uint32_t)NVIC->IABR[0],
+                    (uint32_t)NVIC->IABR[1], m2_sym(c.pc), m2_sym(c.lr));
+            LOG_WRN("stuck %s cpu bt %s < %s < %s < %s < %s < %s", who,
+                    c.n > 0 ? m2_sym(c.ret[0]) : "-", c.n > 1 ? m2_sym(c.ret[1]) : "-",
+                    c.n > 2 ? m2_sym(c.ret[2]) : "-", c.n > 3 ? m2_sym(c.ret[3]) : "-",
+                    c.n > 4 ? m2_sym(c.ret[4]) : "-", c.n > 5 ? m2_sym(c.ret[5]) : "-");
+        } else {
+            LOG_WRN("stuck %s cpu: thread=%s prio=%d nested=%d iabr=%08x %08x (frame unreadable)",
+                    who, name ? name : "?", cur->base.prio, nested, (uint32_t)NVIC->IABR[0],
+                    (uint32_t)NVIC->IABR[1]);
+        }
+    }
 }
 
 /* 50ms ごとの割り込み。sysworkq と入力のスレッドが止まっていないかを見る。 */
@@ -212,7 +236,8 @@ static void m2_watch_expiry(struct k_timer *timer) {
         uint32_t d = now - tick;
         if (d < 1000) {
             sys_reported = 0;
-        } else if ((d > 1500 && sys_reported == 0) || (d > 6000 && sys_reported == 1)) {
+        } else if ((d > 1500 && sys_reported == 0) || (d > 2500 && sys_reported == 1) ||
+                   (d > 6000 && sys_reported == 2)) {
             sys_reported++;
             m2_log_snap("syswq", d, &k_sys_work_q.thread);
         }
