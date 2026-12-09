@@ -1,3 +1,6 @@
 config MONA2_DEBUG_LOG
     bool "mona2: 原因調査用のログ (キー・レイヤー・ジェスチャー・ボールの集計) を出す"
     default n
+    # 止まっている場所を関数名で出すための表と、スタックの範囲
+    select SYMTAB
+    select THREAD_STACK_INFO

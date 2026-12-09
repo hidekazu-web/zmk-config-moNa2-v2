@@ -22,6 +22,7 @@ import time
 import tty
 
 LOG_LINE = re.compile(rb"<(dbg|inf|wrn|err)>")
+ANSI = re.compile(rb"\x1b\[[0-9;]*m")  # ログの色づけの記号。記録には残さない
 
 
 def now():
@@ -76,7 +77,7 @@ def main():
             while True:
                 while b"\n" in buf:
                     line, buf = buf.split(b"\n", 1)
-                    line = line.rstrip(b"\r")
+                    line = ANSI.sub(b"", line.rstrip(b"\r"))
                     if line:
                         out.write(now().encode() + b" " + line + b"\n")
                 r, _, _ = select.select([fd], [], [], 1.0)
