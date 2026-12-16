@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 
 L4='L4（左親指の「-」を押したまま、右親指の「SPACE」を押す）'
 L5='L5（左親指の「BSPC」を押したまま、右親指の「SPACE」を押す）'
-BLE='BLE（右親指の「SPACE」を押したまま、左親指の「-」を押す）'
+BLE='BLE（左手の「T」と「B」を同時に押している間）'
 
 uvx --from keymap-drawer keymap -c keymap_drawer.config.yaml parse -z config/mona2.keymap \
   --layer-names BASE SYM NUM NAV "$L4" "$L5" L6 L7 L8 SCROLL MOUSE "$BLE" > keymap-drawer/mona2.yaml

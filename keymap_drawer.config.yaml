@@ -13,7 +13,7 @@ parse_config:
   layer_legend_map:
     "L4（左親指の「-」を押したまま、右親指の「SPACE」を押す）": L4
     "L5（左親指の「BSPC」を押したまま、右親指の「SPACE」を押す）": L5
-    "BLE（右親指の「SPACE」を押したまま、左親指の「-」を押す）": BLE
+    "BLE（左手の「T」と「B」を同時に押している間）": BLE
   modifier_fn_map:
     left_ctrl: "⌃"
     right_ctrl: "⌃"

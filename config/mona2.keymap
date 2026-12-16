@@ -105,8 +105,14 @@
             bindings = <&mg_set_0>;
         };
 
-        /* スロット3 (旧 BLE) は本体で削除済み。BLE レイヤーへは
-           Space を押したまま左親指の内側 (NAV の 38 番 = &mo 11) で入る */
+        /* T + B 同時押しの間だけ BLE レイヤー (11)。2026-12-16 に、Space を押したまま
+           左親指の内側 (NAV の 38 番 = &mo 11) で入る方法から変更 (本人) */
+        ble {
+            slot = <3>;
+            display-name = "BLE";
+            key-positions = <4 25>;
+            bindings = <&mo 11>;
+        };
     };
 
     /* 静的マクロ (DYA Studio 上では編集不可)。
@@ -262,7 +268,7 @@
     /* ─────────────────────────────────────────────────────────────
        レイヤー構成 (番号 = DYA Studio の表示順)
          0 BASE     1 SYM (Bksp長押し)  2 NUM (-親指長押し)  3 NAV (Space長押し。左手は NUM と同じテンキー)
-         Space を押したまま左親指の内側 (NAV の 38 番) を押している間は 11 BLE
+         T と B を同時に押している間は 11 BLE (コンボ。2026-12-16〜)
          左親指の内側を押したまま Space (NUM の 39 番) を押している間は 4 L4 (ウィンドウ)
          左親指の外側を押したまま Space (SYM の 39 番) を押している間は 5 L5 (デスクトップ・スクショ)
          4 L4 = Rectangle のショートカット (⌃⌥ / ⌃⌥⌘ / ⌃⌥⇧) を送るウィンドウ操作
@@ -323,14 +329,14 @@
            Z は &trans のまま (長押しの Shift を残し、Shift+矢印の範囲選択を使えるようにする)。
            A は / (NUM と同じ。2026-11-25 に本体から読んで反映。それまでは &trans で長押しの Ctrl が効いた)。
            X の下 (0)・C の下 (.) は BASE の Ctrl・⌥ に落ちなくなる
-           左親指の内側 (38 番) は BLE へ (Space を押したまま左親指の内側) */
+           左親指の内側 (38 番) は &trans (BLE へ入るのは T+B のコンボに変更。2026-12-16) */
         nav_layer {
             display-name = "NAV";
             bindings = <
 &kp MINUS  &kp N7  &kp N8  &kp N9  &kp PLUS  &kp PG_UP  &kp LA(LEFT)  &kp UP  &kp LA(RIGHT)  &trans
 &kp SLASH  &kp N4  &kp N5  &kp N6  &kp STAR  &trans  &kp LG(LEFT)  &kp LEFT  &kp DOWN  &kp RIGHT  &kp LG(RIGHT)
 &trans  &kp N1  &kp N2  &kp N3  &kp EQUAL  &kp SLASH  &kp DEL  &kp PG_DN  &kp LC(LS(TAB))  &kp LG(W)  &kp LC(TAB)  &trans
-&trans  &kp N0  &kp DOT  &trans  &trans  &mo 11  &trans  &trans  &trans
+&trans  &kp N0  &kp DOT  &trans  &trans  &trans  &trans  &trans  &trans
             >;
 
             sensor-bindings = <&rsr_nav>;
@@ -434,13 +440,15 @@
             sensor-bindings = <&rsr_default>;
         };
 
-        /* Bluetooth。Space を押したまま左親指の内側で入る
+        /* Bluetooth。T と B を同時に押している間だけ入る (コンボ。2026-12-16〜。T は押したままなので、
+           このレイヤーの T = studio_unlock は押せない)
              右手 上段 Y〜P: BT_SEL 0〜4 (0=Mac, 1=iPad)   中段 H〜⏎位置: BT_DISC 0〜4 (選ぶキーの真下で切断)
              右手 /: BT_CLR (今の番号だけ消す)   H の左: OUT_TOG   N の左: 右手の bootloader
              左手 Q: BT_CLR_ALL   T: studio_unlock   Z の下: 左手の bootloader (押した側の半分が書き込みモード)
              左手の bootloader (旧 B の右) は 2026-11-08 に移動。
              BT_CLR_ALL は 2026-11-08 に右下の角へ移したが、本人が Q に戻した (2026-11-25 に本体から読んで反映。
-             BLE は Space と左親指の内側の両方を押さないと入らないので、数字を打つときに押す心配はない・本人) */
+             当時の理由は「BLE は Space と左親指の内側の両方を押さないと入らないので、数字を打つときに押す心配はない」・本人。
+             2026-12-16 から入り方は T+B のコンボ) */
         ble_layer {
             display-name = "BLE";
             bindings = <
